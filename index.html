@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chazon Store — Premium Clothing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #F5F0E8;
+      --warm-white: #FAF8F4;
+      --ink: #1A1714;
+      --stone: #6B6560;
+      --sand: #C8B89A;
+      --rust: #B85C38;
+      --rust-dark: #8F4128;
+      --border: rgba(26,23,20,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--warm-white);
+      color: var(--ink);
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      width: 10px; height: 10px;
+      background: var(--rust);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease;
+      transform: translate(-50%, -50%);
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--rust);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s cubic-bezier(.25,.46,.45,.94);
+      opacity: 0.6;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* Announcement Bar */
+    .announcement {
+      background: var(--ink);
+      color: var(--cream);
+      text-align: center;
+      padding: 10px 20px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+    }
+
+    /* Navigation */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250,248,244,0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--rust); }
+
+    .nav-links {
+      display: flex; gap: 36px; list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 400;
+      position: relative;
+      padding-bottom: 3px;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--rust);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-actions { display: flex; align-items: center; gap: 20px; }
+    .nav-icon {
+      background: none; border: none;
+      cursor: none;
+      font-size: 20px;
+      color: var(--ink);
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-icon:hover { color: var(--rust); }
+
+    .cart-count {
+      position: absolute;
+      top: -6px; right: -8px;
+      background: var(--rust);
+      color: white;
+      border-radius: 50%;
+      width: 18px; height: 18px;
+      font-size: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 500;
+    }
+
+    .hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: none; }
+    .hamburger span { width: 24px; height: 1.5px; background: var(--ink); transition: all 0.3s; }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: calc(100vh - 108px);
+      overflow: hidden;
+    }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 64px;
+      position: relative;
+    }
+    .hero-content::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(ellipse at 20% 50%, rgba(200,184,154,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--rust);
+      margin-bottom: 24px;
+      font-weight: 400;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(56px, 6vw, 88px);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--rust);
+    }
+
+    .hero-desc {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--stone);
+      max-width: 380px;
+      margin-bottom: 48px;
+      font-weight: 300;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.6s forwards;
+    }
+
+    .hero-ctas {
+      display: flex; gap: 16px; align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.8s forwards;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      padding: 16px 40px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--rust); transform: translateY(-2px); }
+
+    .btn-ghost {
+      background: none;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      padding: 15px 40px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--rust); color: var(--rust); transform: translateY(-2px); }
+
+    .hero-image {
+      position: relative;
+      overflow: hidden;
+      background: var(--cream);
+    }
+
+    .hero-image-main {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .hero-image:hover .hero-image-main { transform: scale(1.03); }
+
+    .hero-image-badge {
+      position: absolute;
+      bottom: 48px; left: -24px;
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      padding: 20px 28px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.1);
+      animation: fadeUp 0.8s ease 1s forwards;
+      opacity: 0;
+    }
+    .hero-image-badge .label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--stone); }
+    .hero-image-badge .value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 600;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    /* Marquee */
+    .marquee-wrapper {
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--cream);
+      padding: 16px 0;
+    }
+    .marquee-track {
+      display: flex; gap: 0;
+      animation: marquee 22s linear infinite;
+      white-space: nowrap;
+      width: max-content;
+    }
+    .marquee-item {
+      padding: 0 40px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 300;
+      font-style: italic;
+      letter-spacing: 1px;
+      color: var(--stone);
+      display: flex; align-items: center; gap: 40px;
+    }
+    .marquee-item::after { content: '◆'; font-size: 8px; color: var(--rust); font-style: normal; }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* Categories */
+    .section { padding: 100px 48px; }
+    .section-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 56px;
+    }
+    .section-eyebrow {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--rust); margin-bottom: 12px; font-weight: 400;
+    }
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 300;
+      line-height: 1.1;
+    }
+    .section-link {
+      color: var(--ink); text-decoration: none;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+    .section-link:hover { color: var(--rust); border-color: var(--rust); }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 360px 240px;
+      gap: 16px;
+    }
+
+    .category-card {
+      position: relative; overflow: hidden;
+      background: var(--cream);
+      cursor: none;
+    }
+    .category-card:first-child { grid-row: 1 / 3; }
+
+    .category-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(.25,.46,.45,.94);
+      display: block;
+    }
+    .category-card:hover .category-img { transform: scale(1.06); }
+
+    .category-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(26,23,20,0.7) 0%, transparent 50%);
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px;
+      transition: background 0.3s;
+    }
+    .category-card:hover .category-overlay {
+      background: linear-gradient(to top, rgba(26,23,20,0.8) 0%, rgba(26,23,20,0.2) 60%);
+    }
+
+    .category-label {
+      color: rgba(245,240,232,0.7);
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      margin-bottom: 8px; font-weight: 300;
+    }
+    .category-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px; font-weight: 400;
+      color: var(--cream);
+      line-height: 1.1;
+    }
+    .category-arrow {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--cream);
+      font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .category-card:hover .category-arrow { opacity: 1; transform: translateY(0); }
+
+    /* Products */
+    .products-section { background: var(--cream); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .product-card {
+      cursor: none;
+      group: true;
+    }
+
+    .product-image-wrap {
+      position: relative; overflow: hidden;
+      background: var(--warm-white);
+      aspect-ratio: 3/4;
+      margin-bottom: 16px;
+    }
+    .product-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s cubic-bezier(.25,.46,.45,.94);
+      display: block;
+    }
+    .product-card:hover .product-img { transform: scale(1.05); }
+
+    .product-tag {
+      position: absolute; top: 16px; left: 16px;
+      background: var(--rust);
+      color: white;
+      font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 5px 10px;
+      font-weight: 500;
+    }
+
+    .product-actions {
+      position: absolute; bottom: -60px; left: 0; right: 0;
+      display: flex; gap: 8px;
+      padding: 0 16px 16px;
+      transition: bottom 0.3s ease;
+    }
+    .product-card:hover .product-actions { bottom: 0; }
+
+    .product-btn {
+      flex: 1;
+      background: var(--ink);
+      color: var(--cream);
+      border: none; padding: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: none;
+      transition: background 0.2s;
+    }
+    .product-btn:hover { background: var(--rust); }
+    .product-btn-icon {
+      flex: 0 0 44px;
+      background: var(--warm-white);
+      color: var(--ink);
+      border: none; padding: 12px;
+      font-size: 16px;
+      cursor: none;
+      transition: background 0.2s;
+    }
+    .product-btn-icon:hover { background: var(--sand); }
+
+    .product-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 400;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .product-meta {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .product-category {
+      font-size: 11px; color: var(--stone); letter-spacing: 1px; text-transform: uppercase;
+    }
+    .product-price {
+      font-size: 16px; font-weight: 500; color: var(--ink);
+    }
+    .product-price .old {
+      color: var(--stone); text-decoration: line-through;
+      font-size: 13px; margin-right: 8px; font-weight: 300;
+    }
+    .product-stars { color: var(--rust); font-size: 12px; margin-top: 6px; }
+
+    /* Featured Banner */
+    .featured-banner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      min-height: 560px;
+      margin: 0 48px 80px;
+    }
+
+    .featured-img-side {
+      overflow: hidden; background: var(--cream);
+      position: relative;
+    }
+    .featured-img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+    .featured-img-side:hover .featured-img { transform: scale(1.03); }
+
+    .featured-content-side {
+      background: var(--ink);
+      padding: 72px 64px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .featured-eyebrow {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--sand); margin-bottom: 24px; font-weight: 300;
+    }
+    .featured-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px, 4vw, 60px);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1.1;
+      margin-bottom: 24px;
+    }
+    .featured-title em { font-style: italic; color: var(--sand); }
+    .featured-desc {
+      color: rgba(245,240,232,0.65);
+      font-size: 14px; line-height: 1.7;
+      margin-bottom: 44px; font-weight: 300;
+    }
+    .btn-light {
+      background: var(--cream);
+      color: var(--ink);
+      border: none;
+      padding: 16px 40px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      cursor: none;
+      transition: all 0.3s;
+      text-decoration: none; display: inline-block; width: fit-content;
+    }
+    .btn-light:hover { background: var(--rust); color: white; transform: translateY(-2px); }
+
+    /* Testimonials */
+    .testimonials-section { padding: 100px 48px; background: var(--warm-white); }
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+      margin-top: 56px;
+    }
+    .testimonial-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      padding: 40px 36px;
+      position: relative;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .testimonial-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+    }
+    .testimonial-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 64px; line-height: 0.8;
+      color: var(--rust); opacity: 0.4;
+      margin-bottom: 16px;
+    }
+    .testimonial-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 300; font-style: italic;
+      line-height: 1.6; color: var(--ink);
+      margin-bottom: 28px;
+    }
+    .testimonial-author {
+      display: flex; align-items: center; gap: 14px;
+    }
+    .author-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--sand);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; color: var(--ink); font-weight: 600;
+    }
+    .author-name { font-size: 14px; font-weight: 500; color: var(--ink); }
+    .author-location { font-size: 12px; color: var(--stone); margin-top: 2px; }
+
+    /* Newsletter */
+    .newsletter-section {
+      margin: 0 48px 80px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      padding: 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .newsletter-section::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: 50%; transform: translateX(-50%);
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(184,92,56,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .newsletter-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 4vw, 52px);
+      font-weight: 300;
+      margin-bottom: 16px;
+    }
+    .newsletter-desc {
+      color: var(--stone); font-size: 15px; margin-bottom: 40px; font-weight: 300;
+    }
+    .newsletter-form {
+      display: flex; max-width: 480px; margin: 0 auto; gap: 0;
+    }
+    .newsletter-input {
+      flex: 1;
+      padding: 16px 24px;
+      border: 1px solid var(--border);
+      border-right: none;
+      background: var(--warm-white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .newsletter-input:focus { border-color: var(--rust); }
+    .newsletter-submit {
+      background: var(--ink); color: var(--cream);
+      border: none; padding: 16px 32px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      cursor: none; transition: background 0.2s;
+    }
+    .newsletter-submit:hover { background: var(--rust); }
+
+    /* Footer */
+    footer {
+      background: var(--ink);
+      color: var(--cream);
+      padding: 80px 48px 40px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; margin-bottom: 64px;
+    }
+    .footer-brand-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 600;
+      letter-spacing: 3px; text-transform: uppercase;
+      margin-bottom: 16px; display: block;
+    }
+    .footer-brand-logo span { color: var(--rust); }
+    .footer-desc {
+      font-size: 13px; line-height: 1.7;
+      color: rgba(245,240,232,0.55); font-weight: 300;
+      max-width: 280px; margin-bottom: 28px;
+    }
+    .footer-socials { display: flex; gap: 12px; }
+    .footer-social {
+      width: 38px; height: 38px;
+      border: 1px solid rgba(245,240,232,0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(245,240,232,0.6);
+      text-decoration: none; font-size: 14px;
+      transition: all 0.2s;
+    }
+    .footer-social:hover { border-color: var(--rust); color: var(--rust); }
+
+    .footer-col-title {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--sand); margin-bottom: 24px; font-weight: 400;
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .footer-links a {
+      text-decoration: none;
+      color: rgba(245,240,232,0.55);
+      font-size: 13px; font-weight: 300;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(245,240,232,0.1);
+      padding-top: 28px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-copy { font-size: 12px; color: rgba(245,240,232,0.35); }
+    .footer-payments { display: flex; gap: 10px; align-items: center; }
+    .payment-badge {
+      background: rgba(245,240,232,0.1);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 11px; color: rgba(245,240,232,0.5);
+      letter-spacing: 1px;
+    }
+
+    /* Cart Sidebar */
+    .cart-overlay {
+      position: fixed; inset: 0;
+      background: rgba(26,23,20,0.5);
+      z-index: 200;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+
+    .cart-sidebar {
+      position: fixed; top: 0; right: -480px;
+      width: 440px; height: 100vh;
+      background: var(--warm-white);
+      z-index: 201;
+      transition: right 0.4s cubic-bezier(.25,.46,.45,.94);
+      display: flex; flex-direction: column;
+      padding: 0;
+    }
+    .cart-sidebar.open { right: 0; }
+
+    .cart-header {
+      padding: 28px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cart-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px; font-weight: 400;
+    }
+    .cart-close {
+      background: none; border: none;
+      font-size: 20px; cursor: none;
+      color: var(--stone); transition: color 0.2s;
+    }
+    .cart-close:hover { color: var(--rust); }
+
+    .cart-items { flex: 1; overflow-y: auto; padding: 24px 32px; }
+    .cart-empty {
+      text-align: center; padding: 60px 0;
+      color: var(--stone); font-size: 15px;
+    }
+    .cart-empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+
+    .cart-item {
+      display: flex; gap: 16px; padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item-img {
+      width: 80px; height: 96px;
+      object-fit: cover; flex-shrink: 0;
+      background: var(--cream);
+    }
+    .cart-item-info { flex: 1; }
+    .cart-item-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px; margin-bottom: 4px;
+    }
+    .cart-item-meta { font-size: 12px; color: var(--stone); margin-bottom: 12px; }
+    .cart-item-actions { display: flex; align-items: center; justify-content: space-between; }
+    .qty-control { display: flex; align-items: center; gap: 12px; }
+    .qty-btn {
+      width: 28px; height: 28px;
+      border: 1px solid var(--border);
+      background: none; font-size: 16px;
+      cursor: none; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .qty-btn:hover { border-color: var(--rust); color: var(--rust); }
+    .qty-num { font-size: 15px; font-weight: 500; min-width: 20px; text-align: center; }
+    .cart-item-price { font-size: 16px; font-weight: 500; }
+    .cart-item-remove {
+      background: none; border: none;
+      color: var(--stone); cursor: none; font-size: 16px;
+      transition: color 0.2s; margin-left: 8px;
+    }
+    .cart-item-remove:hover { color: var(--rust); }
+
+    .cart-footer {
+      padding: 24px 32px;
+      border-top: 1px solid var(--border);
+    }
+    .cart-subtotal {
+      display: flex; justify-content: space-between;
+      font-size: 15px; margin-bottom: 8px;
+    }
+    .cart-subtotal strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 400;
+    }
+    .cart-note { font-size: 12px; color: var(--stone); margin-bottom: 20px; }
+    .btn-checkout {
+      width: 100%; padding: 18px;
+      background: var(--ink); color: var(--cream);
+      border: none; font-family: 'DM Sans', sans-serif;
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+      cursor: none; transition: background 0.2s;
+    }
+    .btn-checkout:hover { background: var(--rust); }
+
+    /* Mobile Menu */
+    .mobile-menu {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--warm-white);
+      z-index: 150;
+      flex-direction: column;
+      padding: 80px 40px;
+      gap: 32px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px; font-weight: 300;
+      color: var(--ink); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--rust); }
+    .mobile-menu-close {
+      position: absolute; top: 24px; right: 32px;
+      background: none; border: none; font-size: 24px;
+      color: var(--ink); cursor: none;
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Scroll to top */
+    .scroll-top {
+      position: fixed; bottom: 32px; right: 32px;
+      width: 48px; height: 48px;
+      background: var(--ink);
+      color: var(--cream);
+      border: none; font-size: 18px;
+      cursor: none;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: translateY(16px);
+      transition: all 0.3s;
+      z-index: 50;
+    }
+    .scroll-top.visible { opacity: 1; transform: translateY(0); }
+    .scroll-top:hover { background: var(--rust); }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+      .categories-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+      .categories-grid .category-card:first-child { grid-row: auto; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 24px; }
+      .nav-links, .nav-actions .nav-icon:not(.cart-icon) { display: none; }
+      .hamburger { display: flex; }
+      .section { padding: 60px 24px; }
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-content { padding: 60px 24px; }
+      .hero-image { height: 60vw; min-height: 300px; }
+      .hero-image-badge { display: none; }
+      .categories-grid { grid-template-columns: 1fr; grid-template-rows: 280px 200px 200px 200px; }
+      .featured-banner { grid-template-columns: 1fr; margin: 0 24px 60px; }
+      .featured-img-side { height: 300px; }
+      .featured-content-side { padding: 48px 32px; }
+      .products-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .newsletter-section { margin: 0 24px 60px; padding: 60px 32px; }
+      .newsletter-form { flex-direction: column; }
+      .newsletter-input { border-right: 1px solid var(--border); border-bottom: none; }
+      footer { padding: 60px 24px 32px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+      .cart-sidebar { width: 100%; right: -100%; }
+      body { cursor: auto; }
+      .cursor, .cursor-ring { display: none; }
+      * { cursor: auto !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Custom Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Cart Overlay -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+  <!-- Cart Sidebar -->
+  <div class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h2 class="cart-title">Your Cart</h2>
+      <button class="cart-close" onclick="toggleCart()">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty" id="cartEmpty">
+        <div class="cart-empty-icon">🛍</div>
+        <p>Your cart is empty</p>
+        <p style="font-size:13px;margin-top:8px;color:var(--stone)">Add pieces to get started</p>
+      </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div class="cart-subtotal">
+        <span>Subtotal</span>
+        <strong id="cartTotal">UGX 0</strong>
+      </div>
+      <p class="cart-note">Shipping & taxes calculated at checkout</p>
+      <button class="btn-checkout" onclick="checkout()">Proceed to Checkout →</button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-menu-close" onclick="toggleMenu()">✕</button>
+    <a href="#" onclick="toggleMenu()">Home</a>
+    <a href="#categories" onclick="toggleMenu()">Collections</a>
+    <a href="#products" onclick="toggleMenu()">Shop</a>
+    <a href="#about" onclick="toggleMenu()">About</a>
+    <a href="#contact" onclick="toggleMenu()">Contact</a>
+  </div>
+
+  <!-- Announcement Bar -->
+  <div class="announcement">Free delivery on orders over UGX 150,000 &nbsp;·&nbsp; New Collection Now Live</div>
+
+  <!-- Navigation -->
+  <nav>
+    <a class="nav-logo" href="#">Cha<span>zon</span></a>
+    <ul class="nav-links">
+      <li><a href="#">Home</a></li>
+      <li><a href="#categories">Collections</a></li>
+      <li><a href="#products">Shop</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="nav-icon" onclick="toggleSearch()" title="Search">🔍</button>
+      <button class="nav-icon cart-icon" onclick="toggleCart()" title="Cart" style="position:relative">
+        🛒 <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <button class="hamburger" onclick="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <p class="hero-eyebrow">New Season — 2025 Collection</p>
+      <h1 class="hero-title">
+        Dress with<br><em>Intention.</em><br>Live with Style.
+      </h1>
+      <p class="hero-desc">Chazon Store brings you curated fashion pieces that speak to who you are — timeless silhouettes, quality fabrics, and effortless elegance for every occasion.</p>
+      <div class="hero-ctas">
+        <a href="#products" class="btn-primary">Shop Collection</a>
+        <a href="#categories" class="btn-ghost">Explore Looks</a>
+      </div>
+    </div>
+    <div class="hero-image">
+      <img src="https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=900&q=80" alt="Chazon Collection" class="hero-image-main">
+      <div class="hero-image-badge">
+        <div class="label">This Season</div>
+        <div class="value">New In</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="marquee-wrapper">
+    <div class="marquee-track" id="marqueeTrack">
+      <div class="marquee-item">Premium Quality</div>
+      <div class="marquee-item">Curated Fashion</div>
+      <div class="marquee-item">Chazon Store</div>
+      <div class="marquee-item">New Arrivals</div>
+      <div class="marquee-item">Timeless Style</div>
+      <div class="marquee-item">Effortless Elegance</div>
+      <div class="marquee-item">Premium Quality</div>
+      <div class="marquee-item">Curated Fashion</div>
+      <div class="marquee-item">Chazon Store</div>
+      <div class="marquee-item">New Arrivals</div>
+      <div class="marquee-item">Timeless Style</div>
+      <div class="marquee-item">Effortless Elegance</div>
+    </div>
+  </div>
+
+  <!-- Categories -->
+  <section class="section" id="categories">
+    <div class="section-header reveal">
+      <div>
+        <p class="section-eyebrow">Browse by Category</p>
+        <h2 class="section-title">Our Collections</h2>
+      </div>
+      <a href="#products" class="section-link">View All →</a>
+    </div>
+    <div class="categories-grid reveal">
+      <div class="category-card" onclick="filterCategory('Women')">
+        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=700&q=80" alt="Women's Collection" class="category-img">
+        <div class="category-overlay">
+          <span class="category-label">Category</span>
+          <div class="category-name">Women's Collection</div>
+          <a class="category-arrow">Shop Now →</a>
+        </div>
+      </div>
+      <div class="category-card" onclick="filterCategory('Men')">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Men's Collection" class="category-img">
+        <div class="category-overlay">
+          <span class="category-label">Category</span>
+          <div class="category-name">Men's Style</div>
+          <a class="category-arrow">Shop Now →</a>
+        </div>
+      </div>
+      <div class="category-card" onclick="filterCategory('Accessories')">
+        <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=600&q=80" alt="Accessories" class="category-img">
+        <div class="category-overlay">
+          <span class="category-label">Category</span>
+          <div class="category-name">Accessories</div>
+          <a class="category-arrow">Shop Now →</a>
+        </div>
+      </div>
+      <div class="category-card" onclick="filterCategory('Casual')">
+        <img src="https://images.unsplash.com/photo-1581044777550-4cfa60707c03?w=600&q=80" alt="Casual Wear" class="category-img">
+        <div class="category-overlay">
+          <span class="category-label">Category</span>
+          <div class="category-name">Casual Wear</div>
+          <a class="category-arrow">Shop Now →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="section products-section" id="products">
+    <div class="section-header reveal">
+      <div>
+        <p class="section-eyebrow">Handpicked For You</p>
+        <h2 class="section-title">Featured Pieces</h2>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="filter-btn active" data-cat="All" onclick="filterCategory('All')">All</button>
+        <button class="filter-btn" data-cat="Women" onclick="filterCategory('Women')">Women</button>
+        <button class="filter-btn" data-cat="Men" onclick="filterCategory('Men')">Men</button>
+        <button class="filter-btn" data-cat="Accessories" onclick="filterCategory('Accessories')">Accessories</button>
+        <button class="filter-btn" data-cat="Casual" onclick="filterCategory('Casual')">Casual</button>
+      </div>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+
+  <!-- Featured Banner -->
+  <div id="about">
+    <div class="featured-banner reveal">
+      <div class="featured-img-side">
+        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&q=80" alt="Chazon Story" class="featured-img">
+      </div>
+      <div class="featured-content-side">
+        <p class="featured-eyebrow">Our Story</p>
+        <h2 class="featured-title">Fashion That <em>Speaks</em> For You</h2>
+        <p class="featured-desc">At Chazon Store, we believe every outfit is a statement. Founded with a vision to make refined fashion accessible, we curate pieces that blend modern trends with timeless elegance. From Kampala and beyond, we dress the confident, the bold, and the beautifully unique.</p>
+        <p class="featured-desc">Chazon Store is where style meets purpose. We bring you carefully selected clothing designed for confidence, comfort, and timeless expression. Every piece is chosen to help you dress boldly, live freely, and wear your vision.</p>
+        <a href="#products" class="btn-light">Shop the Story</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Testimonials -->
+  <section class="testimonials-section" id="contact">
+    <div style="text-align:center;margin-bottom:0" class="reveal">
+      <p class="section-eyebrow" style="text-align:center">What Our Clients Say</p>
+      <h2 class="section-title" style="text-align:center">Loved by Many</h2>
+    </div>
+    <div class="testimonials-grid reveal">
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">Chazon Store has completely transformed my wardrobe. The quality of every piece is exceptional and the service is always warm and personal.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">A</div>
+          <div>
+            <div class="author-name">Amara Nakato</div>
+            <div class="author-location">Kampala, Uganda</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">I ordered for a formal event and the dress arrived perfectly. The fit was flawless and I received so many compliments. Will definitely be back!</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">P</div>
+          <div>
+            <div class="author-name">Patricia Auma</div>
+            <div class="author-location">Entebbe, Uganda</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">The men's collection is seriously impressive. Finally a store that gets African men's fashion — modern, clean, and sharp. Chazon is my go-to now.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">D</div>
+          <div>
+            <div class="author-name">Daniel Ochieng</div>
+            <div class="author-location">Jinja, Uganda</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <div class="newsletter-section reveal">
+    <p class="section-eyebrow">Stay In the Loop</p>
+    <h2 class="newsletter-title">Get Exclusive Offers & New Arrivals</h2>
+    <p class="newsletter-desc">Join the Chazon community. Be the first to know about new collections, special promotions, and style guides.</p>
+    <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+      <input type="email" class="newsletter-input" placeholder="Your email address" required id="newsletterEmail">
+      <button type="submit" class="newsletter-submit">Subscribe</button>
+    </form>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <span class="footer-brand-logo">Cha<span>zon</span></span>
+        <p class="footer-desc">Premium clothing curated for the modern individual. Style that moves with you, wherever life takes you.</p>
+        <div class="footer-socials">
+          <a class="footer-social" href="https://www.instagram.com/the.chazon.store" target="_blank" title="Instagram @the.chazon.store">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="footer-social" href="#" title="Facebook">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <a class="footer-social" href="#" title="Twitter / X">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+          <a class="footer-social" href="https://www.tiktok.com/@chazonstore.io" target="_blank" title="TikTok @chazonstore.io">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.69a8.18 8.18 0 0 0 4.78 1.52V6.75a4.85 4.85 0 0 1-1.01-.06z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-col-title">Shop</h4>
+        <ul class="footer-links">
+          <li><a href="#">New Arrivals</a></li>
+          <li><a href="#">Women's Collection</a></li>
+          <li><a href="#">Men's Collection</a></li>
+          <li><a href="#">Accessories</a></li>
+          <li><a href="#">Sale</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-col-title">Help</h4>
+        <ul class="footer-links">
+          <li><a href="#">FAQs</a></li>
+          <li><a href="#">Shipping & Delivery</a></li>
+          <li><a href="#">Returns & Exchanges</a></li>
+          <li><a href="#">Size Guide</a></li>
+          <li><a href="#">Track Your Order</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-col-title">Contact</h4>
+        <ul class="footer-links">
+          <li>
+            <a href="https://wa.me/256778892888" target="_blank" style="display:flex;align-items:center;gap:8px;">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;opacity:0.8"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+              +256 778 892 888
+            </a>
+          </li>
+          <li><a href="/cdn-cgi/l/email-protection#5c2c3d2e3d373039286b64691c3b313d3530723f3331"><span class="__cf_email__" data-cfemail="74041506151f181100434c41341319151d185a171b19">[email&#160;protected]</span></a></li>
+          <li><a href="#">Kampala, Uganda</a></li>
+          <li><a href="#">Mon–Sat: 9AM – 7PM</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2025 Chazon Store. All rights reserved.</p>
+      <div class="footer-payments">
+        <span class="payment-badge">MTN MoMo</span>
+        <span class="payment-badge">Airtel Money</span>
+        <span class="payment-badge">Visa</span>
+        <span class="payment-badge">Mastercard</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scroll Top -->
+  <button class="scroll-top" id="scrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+  <style>
+    .filter-btn {
+      background: none; border: 1px solid var(--border);
+      padding: 8px 20px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: none; color: var(--stone);
+      transition: all 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--ink); color: var(--cream); border-color: var(--ink);
+    }
+  </style>
+
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+    // ── Products Data ──
+    const products = [
+      { id:1, name:'Linen Midi Dress', category:'Women', price:185000, oldPrice:220000, tag:'Sale', rating:5, img:'https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?w=500&q=80', color:'Ivory', sizes:['XS','S','M','L'] },
+      { id:2, name:'Structured Blazer', category:'Men', price:240000, tag:'New', rating:5, img:'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?w=500&q=80', color:'Charcoal', sizes:['S','M','L','XL'] },
+      { id:3, name:'Wrap Maxi Skirt', category:'Women', price:130000, rating:4, img:'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?w=500&q=80', color:'Terracotta', sizes:['XS','S','M','L','XL'] },
+      { id:4, name:'Leather Crossbody', category:'Accessories', price:165000, tag:'New', rating:5, img:'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&q=80', color:'Tan' },
+      { id:5, name:'Relaxed Linen Shirt', category:'Men', price:115000, rating:4, img:'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=500&q=80', color:'Sand', sizes:['S','M','L','XL','XXL'] },
+      { id:6, name:'Floral Sundress', category:'Women', price:145000, oldPrice:175000, tag:'Sale', rating:5, img:'https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&q=80', color:'Multicolor', sizes:['XS','S','M','L'] },
+      { id:7, name:'Canvas Tote Bag', category:'Accessories', price:75000, rating:4, img:'https://images.unsplash.com/photo-1544816565-aa8c1166648f?w=500&q=80', color:'Natural' },
+      { id:8, name:'Jogger Set', category:'Casual', price:195000, tag:'New', rating:5, img:'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&q=80', color:'Slate', sizes:['S','M','L','XL'] },
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('chazonCart') || '[]');
+    let currentFilter = 'All';
+
+    function saveCart() { localStorage.setItem('chazonCart', JSON.stringify(cart)); }
+
+    // ── Render Products ──
+    function renderProducts(filter = 'All') {
+      const grid = document.getElementById('productsGrid');
+      const filtered = filter === 'All' ? products : products.filter(p => p.category === filter);
+      grid.innerHTML = filtered.map(p => `
+        <div class="product-card reveal" data-cat="${p.category}">
+          <div class="product-image-wrap">
+            <img src="${p.img}" alt="${p.name}" class="product-img" loading="lazy">
+            ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
+            <div class="product-actions">
+              <button class="product-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+              <button class="product-btn-icon" onclick="quickView(${p.id})" title="Quick View">👁</button>
+            </div>
+          </div>
+          <h3 class="product-name">${p.name}</h3>
+          <div class="product-meta">
+            <span class="product-category">${p.category}</span>
+            <span class="product-price">${p.oldPrice ? `<span class="old">UGX ${p.oldPrice.toLocaleString()}</span>` : ''}UGX ${p.price.toLocaleString()}</span>
+          </div>
+          <div class="product-stars">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</div>
+        </div>
+      `).join('');
+      observeReveal();
+    }
+
+    function filterCategory(cat) {
+      currentFilter = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      renderProducts(cat);
+      if(cat !== 'All') document.getElementById('products').scrollIntoView({behavior:'smooth'});
+    }
+
+    // ── Cart ──
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      const existing = cart.find(c => c.id === id);
+      if(existing) existing.qty++;
+      else cart.push({...product, qty:1});
+      saveCart();
+      updateCartUI();
+      toggleCart(true);
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => c.id !== id);
+      saveCart(); updateCartUI();
+    }
+
+    function updateQty(id, delta) {
+      const item = cart.find(c => c.id === id);
+      if(!item) return;
+      item.qty += delta;
+      if(item.qty < 1) return removeFromCart(id);
+      saveCart(); updateCartUI();
+    }
+
+    function updateCartUI() {
+      const count = cart.reduce((a,c) => a + c.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+      const total = cart.reduce((a,c) => a + c.price * c.qty, 0);
+      document.getElementById('cartTotal').textContent = `UGX ${total.toLocaleString()}`;
+      const itemsDiv = document.getElementById('cartItems');
+      const emptyDiv = document.getElementById('cartEmpty');
+      const footer = document.getElementById('cartFooter');
+
+      if(cart.length === 0) {
+        emptyDiv.style.display = 'block'; footer.style.display = 'none';
+        itemsDiv.innerHTML = ''; itemsDiv.appendChild(emptyDiv);
+        return;
+      }
+      emptyDiv.style.display = 'none'; footer.style.display = 'block';
+      itemsDiv.innerHTML = cart.map(c => `
+        <div class="cart-item">
+          <img src="${c.img}" alt="${c.name}" class="cart-item-img">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${c.name}</div>
+            <div class="cart-item-meta">${c.color || ''}</div>
+            <div class="cart-item-actions">
+              <div class="qty-control">
+                <button class="qty-btn" onclick="updateQty(${c.id},-1)">−</button>
+                <span class="qty-num">${c.qty}</span>
+                <button class="qty-btn" onclick="updateQty(${c.id},1)">+</button>
+              </div>
+              <div style="display:flex;align-items:center">
+                <span class="cart-item-price">UGX ${(c.price*c.qty).toLocaleString()}</span>
+                <button class="cart-item-remove" onclick="removeFromCart(${c.id})">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCart(open) {
+      const sidebar = document.getElementById('cartSidebar');
+      const overlay = document.getElementById('cartOverlay');
+      const isOpen = open !== undefined ? open : !sidebar.classList.contains('open');
+      sidebar.classList.toggle('open', isOpen);
+      overlay.classList.toggle('open', isOpen);
+      document.body.style.overflow = isOpen ? 'hidden' : '';
+    }
+
+    function checkout() {
+      alert('Thank you for shopping at Chazon Store! 🎉\n\nIn a live store, this would redirect to the checkout page.\n\nTotal: UGX ' + cart.reduce((a,c) => a+c.price*c.qty,0).toLocaleString());
+    }
+
+    function quickView(id) {
+      const p = products.find(x => x.id === id);
+      alert(`${p.name}\n\nCategory: ${p.category}\nPrice: UGX ${p.price.toLocaleString()}\nColor: ${p.color || 'Various'}\n\nAvailable sizes: ${(p.sizes || ['One Size']).join(', ')}`);
+    }
+
+    // ── Newsletter ──
+    function subscribeNewsletter(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletterEmail').value;
+      alert(`Thank you for subscribing, ${email}! 🎉\nYou'll receive exclusive offers from Chazon Store.`);
+      document.getElementById('newsletterEmail').value = '';
+    }
+
+    // ── Mobile Menu ──
+    function toggleMenu() {
+      document.getElementById('mobileMenu').classList.toggle('open');
+      document.body.style.overflow = document.getElementById('mobileMenu').classList.contains('open') ? 'hidden' : '';
+    }
+
+    function toggleSearch() {
+      const q = prompt('Search for products:');
+      if(q) {
+        const filtered = products.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || p.category.toLowerCase().includes(q.toLowerCase()));
+        if(filtered.length === 0) { alert(`No results found for "${q}"`); return; }
+        document.getElementById('products').scrollIntoView({behavior:'smooth'});
+        const grid = document.getElementById('productsGrid');
+        grid.innerHTML = filtered.map(p => `
+          <div class="product-card" data-cat="${p.category}">
+            <div class="product-image-wrap">
+              <img src="${p.img}" alt="${p.name}" class="product-img" loading="lazy">
+              ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
+              <div class="product-actions">
+                <button class="product-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+                <button class="product-btn-icon" onclick="quickView(${p.id})">👁</button>
+              </div>
+            </div>
+            <h3 class="product-name">${p.name}</h3>
+            <div class="product-meta">
+              <span class="product-category">${p.category}</span>
+              <span class="product-price">${p.oldPrice ? `<span class="old">UGX ${p.oldPrice.toLocaleString()}</span>` : ''}UGX ${p.price.toLocaleString()}</span>
+            </div>
+            <div class="product-stars">${'★'.repeat(p.rating)}${'☆'.repeat(5-p.rating)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ── Custom Cursor ──
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+    document.querySelectorAll('a,button,[onclick]').forEach(el => {
+      el.addEventListener('mouseenter', () => { cursor.style.transform = 'translate(-50%,-50%) scale(2.5)'; ring.style.transform = 'translate(-50%,-50%) scale(1.5)'; ring.style.opacity = '0.3'; });
+      el.addEventListener('mouseleave', () => { cursor.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.transform = 'translate(-50%,-50%) scale(1)'; ring.style.opacity = '0.6'; });
+    });
+
+    // ── Scroll Reveal ──
+    function observeReveal() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, i) => {
+          if(entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), i * 80);
+    
